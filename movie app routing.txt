@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Movie Search App (With Routing)</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+/* NAVBAR */
+nav {
+    background: #111827;
+    padding: 15px;
+}
+nav a {
+    color: white;
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+}
+nav a:hover {
+    color: #ef4444;
+}
+
+/* PAGES */
+.page {
+    display: none;
+    padding: 20px;
+}
+.active {
+    display: block;
+}
+
+/* SEARCH */
+input {
+    padding: 12px;
+    width: 260px;
+    border: none;
+    border-radius: 25px;
+    outline: none;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 25px;
+    background: #ef4444;
+    color: white;
+    cursor: pointer;
+}
+
+/* MOVIE CARDS */
+#result {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 12px;
+    width: 250px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+    <a href="#home">Home</a>
+    <a href="#search">Search Movies</a>
+    <a href="#about">About</a>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+    <h1>🎬 Welcome to Movie App</h1>
+    <p>Search your favorite movies using API + Routing</p>
+</div>
+
+<!-- SEARCH PAGE -->
+<div id="search" class="page">
+    <h2>Search Movies</h2>
+
+    <input type="text" id="movie" placeholder="Search movie...">
+    <button onclick="searchMovie()">Search</button>
+
+    <div id="result"></div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="about" class="page">
+    <h2>About This App</h2>
+    <p>This is a simple Movie Search App using TVMaze API with routing (SPA concept).</p>
+</div>
+
+<script>
+
+/* ---------------- ROUTING ---------------- */
+function router() {
+    let hash = window.location.hash || "#home";
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    let activePage = document.querySelector(hash);
+    if (activePage) {
+        activePage.classList.add("active");
+    }
+}
+
+window.addEventListener("hashchange", router);
+window.addEventListener("load", router);
+
+/* ---------------- MOVIE SEARCH ---------------- */
+function searchMovie() {
+    let movie = document.getElementById("movie").value.trim();
+    let result = document.getElementById("result");
+
+    if (!movie) {
+        result.innerHTML = "⚠️ Enter a movie name";
+        return;
+    }
+
+    result.innerHTML = "Loading... ⏳";
+
+    fetch(`https://api.tvmaze.com/search/shows?q=${movie}`)
+        .then(res => res.json())
+        .then(data => {
+
+            let output = "";
+
+            if (data.length > 0) {
+
+                data.forEach(item => {
+                    let show = item.show;
+
+                    output += `
+                        <div class="card">
+                            <img src="${show.image?.medium || 'https://via.placeholder.com/250x180'}">
+                            <h3>${show.name}</h3>
+                            <p><b>Language:</b> ${show.language || "N/A"}</p>
+                            <p><b>Rating:</b> ${show.rating?.average ?? "N/A"}</p>
+                        </div>
+                    `;
+                });
+
+                result.innerHTML = output;
+
+            } else {
+                result.innerHTML = "❌ No movies found";
+            }
+
+        })
+        .catch(err => {
+            result.innerHTML = "⚠️ Error fetching data";
+        });
+}
+
+</script>
+
+</body>
+</html>
